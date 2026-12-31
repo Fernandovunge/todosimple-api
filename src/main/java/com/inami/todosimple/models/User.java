@@ -1,6 +1,9 @@
 package com.inami.todosimple.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotEmpty;
@@ -32,9 +35,16 @@ public class User {
     @Column(length = 255, nullable = false, unique = true)
     private String password;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     public List<Task> tasks = new ArrayList<>();
 
     public User(){}
+    public User(Long id, String username, String password){
+        this.id = id;
+        this.username = username;
+        this.password = password;
+    }
 
     public void setId(Long id){
         this.id = id;
@@ -58,6 +68,8 @@ public class User {
     public void setTasks(List<Task> tasks){
         this.tasks = tasks;
     }
+
+    @JsonIgnore
     public List<Task> getTask(){
         return this.tasks;
     }
