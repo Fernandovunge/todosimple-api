@@ -26,17 +26,13 @@ public class TaskServise {
     }
 
     public TaskResponse findById(Long id){
-
         if(id == null || id <= 0){
             throw new IllegalIdentifictorException("O id não pode ser nulo ou inválido.");
         }
-
         Task exists = this.taskRepository.findById(id)
                 .orElseThrow(
                         () -> new NotFoundDataException("Não existe nenhuma tarefa com este identificador.")
                 );
-
-        System.out.printf(exists.getDescription());
         return  new TaskResponse(
                 exists.getTitle(),
                 exists.getDescription(),
@@ -52,12 +48,11 @@ public class TaskServise {
                         () -> new NotFoundDataException("Não foi encotrado nenhum usuario com este identificdor," +
                                 "informe um valor válido para poder criar a tarefa.")
                 );
-        Optional existsTaskId = this.taskRepository.findById(request.id());
+        Optional<Task> existsTaskId = this.taskRepository.findById(request.id());
 
         if(existsTaskId.isPresent()){
             throw new DuplicateDataException("Já existe uma tarefa com  no banco de dados com essas informações.");
         }
-
         var savedtask = this.taskRepository.save(this.toEntity(request));
         return new TaskResponse(
                 savedtask.getTitle(),
@@ -68,11 +63,9 @@ public class TaskServise {
 
     @Transactional
     public TaskResponse update(Long id,TaskRequest request){
-
         if(!(id == request.id())){
             throw  new IllegalIdentifictorException("");
         }
-
         User existUser = this.userRepository.findById(request.user().getId())
                 .orElseThrow(
                         () -> new NotFoundDataException("Não foi encotrado nenhum usuario com este identificdor," +
@@ -82,15 +75,13 @@ public class TaskServise {
         if(!(existUser.getId() == request.user().getId())){
             throw new IllegalIdentifictorException("Os identificadores do usuario proprietário não correspondem.");
         }
-
         Task existsTaskId = this.taskRepository.findById(request.id())
                 .orElseThrow(
                         () -> new NotFoundDataException("Não foi encotrado nenhuma tarefa com este identificdor")
                 );;
 
-        var taskUpdated = modifier(existsTaskId, this.toEntity(request));
+        var taskUpdated = helper(existsTaskId, this.toEntity(request));
         var savedtask = this.taskRepository.save(taskUpdated);
-
         return new TaskResponse(
                 savedtask.getTitle(),
                 savedtask.getDescription(),
@@ -98,13 +89,14 @@ public class TaskServise {
         );
     }
 
-    private Task modifier(Task oldTask, Task newTask){
+    private Task helper(Task oldTask, Task newTask){
         oldTask.setId(newTask.getId());
         oldTask.setTitle(newTask.getTitle());
         oldTask.setDescription(newTask.getDescription());
         oldTask.setUser(newTask.getUser());
-        return newTask;
+        return oldTask;
     }
+
     public List<Task> findAllTasks(){
         return this.taskRepository.findAll();
     }
@@ -113,7 +105,6 @@ public class TaskServise {
         if(id == null || id <= 0){
             throw  new IllegalIdentifictorException("Informe um identificador válido!");
         }
-
         User user = this.userRepository.findById(id).orElseThrow(
                 () -> new NotFoundDataException("Não existe nenhum usuario com esse identificador")
         );
@@ -123,7 +114,6 @@ public class TaskServise {
         }
         return tasks;
     }
-
 
     private Task toEntity(TaskRequest request){
         return new Task(
